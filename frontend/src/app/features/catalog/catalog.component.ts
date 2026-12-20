@@ -85,7 +85,7 @@ const CATEGORY_SLUGS = ['cameras', 'lenses', 'lighting', 'audio', 'stabilizers',
                   <div class="equipment-card" (click)="navigateTo(item.id)">
                     <div class="card-image">
                       @if (item.image) {
-                        <img [src]="item.image" [alt]="item.name" loading="lazy" />
+                        <img [src]="item.image" [alt]="i18n.equipmentTitle(item.name)" loading="lazy" />
                       } @else {
                         <div class="card-placeholder">
                           <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -96,8 +96,8 @@ const CATEGORY_SLUGS = ['cameras', 'lenses', 'lighting', 'audio', 'stabilizers',
                       }
                     </div>
                     <div class="card-info">
-                      <p class="card-category">{{ item.category_detail?.name }}</p>
-                      <p class="card-name">{{ item.name }}</p>
+                      <p class="card-category">{{ i18n.categoryName(item.category_detail?.name) }}</p>
+                      <p class="card-name">{{ i18n.equipmentTitle(item.name) }}</p>
                       <div class="card-footer">
                         <p class="card-price">₸{{ item.daily_rate | number:'1.0-0' }}<span> {{ t.equipment.perDay }}</span></p>
                         @if (!item.is_available) {

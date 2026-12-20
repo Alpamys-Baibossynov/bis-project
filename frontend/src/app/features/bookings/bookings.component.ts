@@ -57,11 +57,11 @@ import { BookingStatus } from '../../core/interfaces/booking.interface';
                       <td class="td">
                         <div class="equipment-cell">
                           @if (booking.equipment_image) {
-                            <img [src]="booking.equipment_image" [alt]="booking.equipment_name" class="equipment-thumb" />
+                            <img [src]="booking.equipment_image" [alt]="i18n.equipmentTitle(booking.equipment_name)" class="equipment-thumb" />
                           } @else {
                             <div class="equipment-thumb-empty"></div>
                           }
-                          <span class="equipment-name">{{ booking.equipment_name }}</span>
+                          <span class="equipment-name">{{ i18n.equipmentTitle(booking.equipment_name) }}</span>
                         </div>
                       </td>
                       <td class="td td-hide-md">
@@ -103,7 +103,7 @@ import { BookingStatus } from '../../core/interfaces/booking.interface';
 })
 export class BookingsComponent implements OnInit {
   private readonly bookingService = inject(BookingService);
-  private readonly i18n = inject(I18nService);
+  readonly i18n = inject(I18nService);
 
   get t() { return this.i18n.t(); }
 

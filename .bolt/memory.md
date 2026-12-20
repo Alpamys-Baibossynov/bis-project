@@ -4,29 +4,33 @@
 
 - Angular app: "GearRental" — equipment rental storefront (catalog, categories, product detail, bookings).
 - Users may be EN / RU / KK speaking; the audience spans English, Russian, and Kazakh locales.
-- App talks to an existing backend; frontend must not alter backend endpoints, entity names, or API contracts.
+- App talks to an existing PostgreSQL/DRF backend; frontend must not alter backend endpoints, entity names, or API contracts. Seeded data includes equipment titles and category names served in English via API payloads.
 
 ## Brand personality & voice
 
 - Rental/e-commerce tone: practical, clear, transactional (availability badges, prices, booking statuses).
 - Brand name appears in header; nav labels kept short and action-oriented.
+- Kazakh copy should use proper Kazakh terminology, not Russian borrowings (e.g., "тәулік" for per-day, not "күн").
 
 ## Visual design & UX direction
 
-- Existing shared header component includes brand, nav links, auth labels (login/register/logout), and now a pill-style EN / RU / KK language toggle.
-- Language toggle: three buttons, `aria-pressed` attribute, active-language highlighting.
-- Pattern to keep: UI text via a standalone `t` translate pipe with structured keys (`nav`, `common`, `equipment`, `category`, `booking` groups).
+- Shared header component includes brand, nav links, auth labels (login/register/logout), and a pill-style EN / RU / KK language toggle (`aria-pressed`, active highlighting).
+- Pattern: static UI text via standalone `t` translate pipe with structured keys (`nav`, `common`, `equipment`, `category`, `booking` groups); dynamic backend-derived strings via i18n service display helpers.
 - Status badges in bookings: pending / confirmed / cancelled, localized.
 - Interactions: language switching must be reload-free (signals-driven reactivity).
+- Global font stack includes Segoe UI and Noto Sans fallbacks so Cyrillic + Kazakh-specific glyphs (ә, ғ, қ, ң, ө, ұ, ү, һ, і) render consistently without mixed-glyph fallbacks.
 
 ## Decisions, constraints & rationale
 
 - Custom lightweight i18n (translations file + signal-based service + standalone pipe) instead of a framework i18n lib — chosen for zero-reload switching and minimal scope.
 - Language persisted in `localStorage` under `gearrental_lang`; first visit detects browser language; service updates `document.documentElement.lang`.
-- Hard constraints from user: do NOT modify `docker-compose.yml`, `nginx/nginx.conf`, or backend endpoints; keep changes strictly scoped to i18n (no refactoring unrelated services, guards, routing).
-- Component templates use a getter pattern for signal access in templates (signals aren't auto-unwrapped); components with that pattern don't need the pipe imported — avoid unused pipe imports.
-- Translations cover nav, common, equipment, category, and booking groups; backend field names unchanged (status values stored as-is, only display is localized).
-- Build verified passing after implementation; dependency install was needed to validate.
+- Hard constraints from user: do NOT modify `docker-compose.yml`, `nginx/nginx.conf`, or backend endpoints/migrations; keep changes scoped — no refactoring unrelated services, guards, routing.
+- Two-layer localization: static UI strings via translate pipe; dynamic backend values via display helpers `categoryName()` and `equipmentTitle()` on the i18n service. Helpers live in a companion display-names map file (case-insensitive match on trimmed name, includes category slugs/variants like `grip`, `lighting`, `cameras`, `audio`), and fall back to the raw API value when unmapped — brand/model names (e.g., "Sony Alpha A7 IV") intentionally stay untranslated.
+- Raw `item.name` / `item.category_detail.name` remain untouched for API calls, search queries, and bookings — only display is localized.
+- Catalog cards, product detail (breadcrumb, category, title), and bookings table (names + image alt text) render through the helpers; components expose the i18n service publicly (templates can't access `private` members).
+- Component templates use a getter pattern for signal access; components with that pattern don't need the pipe imported — avoid unused pipe imports.
+- Kazakh per-day label uses "/ тәулік" (with matching day-count wording in the price summary).
+- Build verified passing; pre-existing style-size warnings are known and ignorable.
 
 ## Open questions & assumptions
 
@@ -34,3 +38,4 @@
 - Full translation coverage beyond the five defined groups (any other views/strings) not yet audited.
 - Whether Kazakh translations should later be reviewed by a native speaker is unresolved.
 - RTL is not a concern for the supported languages.
+- Display-name maps are manual and cover only known seeded categories/equipment; newly seeded backend items will fall back to raw names until the maps are extended.

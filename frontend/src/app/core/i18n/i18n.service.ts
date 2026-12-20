@@ -1,5 +1,6 @@
 import { Injectable, signal, computed } from '@angular/core';
 import { Lang, SUPPORTED_LANGS, LANG_STORAGE_KEY, TRANSLATIONS, TranslationSchema } from './translations';
+import { CATEGORY_DISPLAY, EQUIPMENT_DISPLAY } from './display-names';
 
 @Injectable({ providedIn: 'root' })
 export class I18nService {
@@ -26,6 +27,22 @@ export class I18nService {
   category(slug: string): string {
     const categories = this.t().category as Record<string, string>;
     return categories[slug] ?? slug;
+  }
+
+  categoryName(name?: string | null): string {
+    if (!name) return '';
+    return this.lookup(CATEGORY_DISPLAY, name);
+  }
+
+  equipmentTitle(name?: string | null): string {
+    if (!name) return '';
+    return this.lookup(EQUIPMENT_DISPLAY, name);
+  }
+
+  private lookup(map: Record<string, Record<Lang, string>>, raw: string): string {
+    const entry = map[raw.trim().toLowerCase()];
+    if (!entry) return raw;
+    return entry[this.langSignal()];
   }
 
   private initialLang(): Lang {

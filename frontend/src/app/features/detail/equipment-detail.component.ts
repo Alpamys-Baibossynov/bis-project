@@ -43,9 +43,9 @@ import { I18nService } from '../../core/i18n/i18n.service';
             <nav class="breadcrumb-inner">
               <a routerLink="/catalog">{{ t.equipment.catalog }}</a>
               <span class="breadcrumb-sep">/</span>
-              <span>{{ equipment.category_detail?.name }}</span>
+              <span>{{ i18n.categoryName(equipment.category_detail?.name) }}</span>
               <span class="breadcrumb-sep">/</span>
-              <span class="breadcrumb-current">{{ equipment.name }}</span>
+              <span class="breadcrumb-current">{{ i18n.equipmentTitle(equipment.name) }}</span>
             </nav>
           </div>
         </div>
@@ -56,7 +56,7 @@ import { I18nService } from '../../core/i18n/i18n.service';
             <div>
               <div class="product-image">
                 @if (equipment.image) {
-                  <img [src]="equipment.image" [alt]="equipment.name" />
+                  <img [src]="equipment.image" [alt]="i18n.equipmentTitle(equipment.name)" />
                 } @else {
                   <div class="image-placeholder">
                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -76,13 +76,13 @@ import { I18nService } from '../../core/i18n/i18n.service';
             <div class="product-info">
               <div class="product-header">
                 <div class="product-meta">
-                  <p class="label">{{ equipment.category_detail?.name }}</p>
+                  <p class="label">{{ i18n.categoryName(equipment.category_detail?.name) }}</p>
                   <span class="avail-indicator" [class.available]="equipment.is_available" [class.unavailable]="!equipment.is_available">
                     <span class="dot" [class.dot-green]="equipment.is_available" [class.dot-gray]="!equipment.is_available"></span>
                     {{ equipment.is_available ? t.equipment.available : t.equipment.unavailable }}
                   </span>
                 </div>
-                <h1 class="product-name">{{ equipment.name }}</h1>
+                <h1 class="product-name">{{ i18n.equipmentTitle(equipment.name) }}</h1>
                 <div class="product-price">
                   <span class="price-value">₸{{ equipment.daily_rate | number:'1.0-0' }}</span>
                   <span class="price-unit">{{ t.equipment.perDay }}</span>
@@ -160,7 +160,7 @@ export class EquipmentDetailComponent implements OnInit {
   private readonly equipmentService = inject(EquipmentService);
   private readonly bookingService = inject(BookingService);
   public readonly authService = inject(AuthService);
-  private readonly i18n = inject(I18nService);
+  readonly i18n = inject(I18nService);
 
   get t() { return this.i18n.t(); }
 

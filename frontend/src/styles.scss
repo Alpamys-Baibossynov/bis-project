@@ -7,7 +7,9 @@ img { display: block; }
 table { border-collapse: collapse; width: 100%; }
 
 body {
-  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  /* Latin + Cyrillic from Helvetica/Arial; Kazakh-specific glyphs (ү, ұ, қ, ң, ө, һ, ғ, і, ә)
+     resolve through the shared sans-serif fallback so all three languages render consistently. */
+  font-family: 'Helvetica Neue', Helvetica, Arial, 'Segoe UI', 'Noto Sans', sans-serif;
   -webkit-font-smoothing: antialiased;
   background: #fff;
   color: #0a0a0a;
