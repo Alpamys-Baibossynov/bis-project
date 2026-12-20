@@ -1,3 +1,5 @@
+import unicodedata
+
 from django.db.models import Q
 from django.http import JsonResponse
 from rest_framework.decorators import api_view, permission_classes
@@ -44,7 +46,7 @@ SYNONYMS = {
 
 
 def normalize(value: str) -> str:
-    return value.strip().lower().normalize('NFC')
+    return unicodedata.normalize('NFC', value).casefold().strip()
 
 
 def expand_terms(query: str) -> list[str]:
