@@ -3,6 +3,8 @@ import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { BookingService } from '../../core/services/booking.service';
 import { Booking } from '../../core/interfaces/booking.interface';
+import { I18nService } from '../../core/i18n/i18n.service';
+import { BookingStatus } from '../../core/interfaces/booking.interface';
 
 @Component({
   selector: 'app-bookings',
@@ -13,8 +15,8 @@ import { Booking } from '../../core/interfaces/booking.interface';
     <div class="page">
       <div class="container">
         <div class="page-header">
-          <p class="label">Account</p>
-          <h1 class="page-title">My Bookings</h1>
+          <p class="label">{{ t.booking.account }}</p>
+          <h1 class="page-title">{{ t.booking.myBookings }}</h1>
         </div>
 
         <div class="page-body">
@@ -33,18 +35,18 @@ import { Booking } from '../../core/interfaces/booking.interface';
           @if (!loading && !error) {
             @if (bookings.length === 0) {
               <div class="empty-state">
-                <p class="empty-label">No bookings yet</p>
-                <a routerLink="/catalog" class="browse-link">Browse Equipment →</a>
+                <p class="empty-label">{{ t.booking.noBookings }}</p>
+                <a routerLink="/catalog" class="browse-link">{{ t.booking.browseEquipment }}</a>
               </div>
             } @else {
               <table class="bookings-table">
                 <thead>
                   <tr>
                     <th class="th th-num">#</th>
-                    <th class="th">Equipment</th>
-                    <th class="th th-hide-md">Period</th>
-                    <th class="th th-hide-sm">Total</th>
-                    <th class="th">Status</th>
+                    <th class="th">{{ t.booking.equipment }}</th>
+                    <th class="th th-hide-md">{{ t.booking.period }}</th>
+                    <th class="th th-hide-sm">{{ t.booking.total }}</th>
+                    <th class="th">{{ t.booking.status }}</th>
                     <th class="th th-right"></th>
                   </tr>
                 </thead>
@@ -73,14 +75,14 @@ import { Booking } from '../../core/interfaces/booking.interface';
                         <span class="total-price">₸{{ booking.total_price | number:'1.0-0' }}</span>
                       </td>
                       <td class="td">
-                        <span [class]="statusClass(booking.status)">{{ booking.status | uppercase }}</span>
+                        <span [class]="statusClass(booking.status)">{{ statusLabel(booking.status) }}</span>
                       </td>
                       <td class="td td-right">
                         @if (booking.status !== 'cancelled') {
                           <button (click)="cancelBooking(booking)"
                                   [disabled]="cancellingId === booking.id"
                                   class="cancel-btn">
-                            {{ cancellingId === booking.id ? '...' : 'Cancel' }}
+                            {{ cancellingId === booking.id ? t.common.cancelling : t.common.cancel }}
                           </button>
                         }
                       </td>
@@ -101,6 +103,19 @@ import { Booking } from '../../core/interfaces/booking.interface';
 })
 export class BookingsComponent implements OnInit {
   private readonly bookingService = inject(BookingService);
+  private readonly i18n = inject(I18nService);
+
+  get t() { return this.i18n.t(); }
+
+  statusLabel(status: BookingStatus): string {
+    const labels = {
+      pending: this.t.booking.statusPending,
+      confirmed: this.t.booking.statusConfirmed,
+      cancelled: this.t.booking.statusCancelled,
+    };
+    return labels[status];
+  }
+
   bookings: Booking[] = [];
   loading = false;
   error = '';
@@ -113,7 +128,7 @@ export class BookingsComponent implements OnInit {
     this.loading = true;
     this.bookingService.getMyBookings().subscribe({
       next: (data) => { this.bookings = data; this.loading = false; },
-      error: () => { this.error = 'Failed to load bookings.'; this.loading = false; },
+      error: () => { this.error = this.i18n.t().booking.loadError; this.loading = false; },
     });
   }
 
@@ -127,7 +142,7 @@ export class BookingsComponent implements OnInit {
         this.cancellingId = null;
       },
       error: (err) => {
-        this.cancelError = err.error?.detail || 'Failed to cancel.';
+        this.cancelError = err.error?.detail || this.i18n.t().booking.cancelError;
         this.cancellingId = null;
       },
     });

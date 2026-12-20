@@ -6,6 +6,7 @@ import { EquipmentService } from '../../core/services/equipment.service';
 import { BookingService } from '../../core/services/booking.service';
 import { AuthService } from '../../core/services/auth.service';
 import { Equipment } from '../../core/interfaces/equipment.interface';
+import { I18nService } from '../../core/i18n/i18n.service';
 
 @Component({
   selector: 'app-equipment-detail',
@@ -30,8 +31,8 @@ import { Equipment } from '../../core/interfaces/equipment.interface';
       @if (error && !loading) {
         <div class="container-xl">
           <div class="error-state">
-            <p class="error-label">Not found</p>
-            <a routerLink="/catalog" class="back-link">← Catalog</a>
+            <p class="error-label">{{ t.equipment.notFound }}</p>
+            <a routerLink="/catalog" class="back-link">{{ t.equipment.backToCatalog }}</a>
           </div>
         </div>
       }
@@ -40,7 +41,7 @@ import { Equipment } from '../../core/interfaces/equipment.interface';
         <div class="breadcrumb">
           <div class="container-xl">
             <nav class="breadcrumb-inner">
-              <a routerLink="/catalog">Catalog</a>
+              <a routerLink="/catalog">{{ t.equipment.catalog }}</a>
               <span class="breadcrumb-sep">/</span>
               <span>{{ equipment.category_detail?.name }}</span>
               <span class="breadcrumb-sep">/</span>
@@ -66,7 +67,7 @@ import { Equipment } from '../../core/interfaces/equipment.interface';
                 }
               </div>
               <div class="about-section">
-                <p class="label">About</p>
+                <p class="label">{{ t.equipment.about }}</p>
                 <p class="about-text">{{ equipment.description }}</p>
               </div>
             </div>
@@ -78,27 +79,27 @@ import { Equipment } from '../../core/interfaces/equipment.interface';
                   <p class="label">{{ equipment.category_detail?.name }}</p>
                   <span class="avail-indicator" [class.available]="equipment.is_available" [class.unavailable]="!equipment.is_available">
                     <span class="dot" [class.dot-green]="equipment.is_available" [class.dot-gray]="!equipment.is_available"></span>
-                    {{ equipment.is_available ? 'Available' : 'Unavailable' }}
+                    {{ equipment.is_available ? t.equipment.available : t.equipment.unavailable }}
                   </span>
                 </div>
                 <h1 class="product-name">{{ equipment.name }}</h1>
                 <div class="product-price">
                   <span class="price-value">₸{{ equipment.daily_rate | number:'1.0-0' }}</span>
-                  <span class="price-unit">/ day</span>
+                  <span class="price-unit">{{ t.equipment.perDay }}</span>
                 </div>
               </div>
 
               <hr class="divider" />
 
               <div class="booking-section">
-                <p class="section-label">Rental Period</p>
+                <p class="section-label">{{ t.equipment.rentalPeriod }}</p>
                 <div class="date-grid">
                   <div>
-                    <label class="form-label">From</label>
+                    <label class="form-label">{{ t.equipment.from }}</label>
                     <input type="date" [(ngModel)]="startDate" [min]="today" class="date-input" />
                   </div>
                   <div>
-                    <label class="form-label">To</label>
+                    <label class="form-label">{{ t.equipment.to }}</label>
                     <input type="date" [(ngModel)]="endDate" [min]="startDate || today" class="date-input" />
                   </div>
                 </div>
@@ -106,7 +107,7 @@ import { Equipment } from '../../core/interfaces/equipment.interface';
                 @if (getDays() > 0) {
                   <div class="price-summary">
                     <span class="summary-days">
-                      {{ getDays() }} {{ getDays() === 1 ? 'day' : 'days' }}
+                      {{ getDays() }} {{ getDays() === 1 ? t.equipment.day : t.equipment.days }}
                       × ₸{{ equipment.daily_rate | number:'1.0-0' }}
                     </span>
                     <span class="summary-total">₸{{ getTotal() | number:'1.0-0' }}</span>
@@ -131,18 +132,18 @@ import { Equipment } from '../../core/interfaces/equipment.interface';
                   <button (click)="checkAvailability()"
                           [disabled]="!startDate || !endDate || checkingAvailability"
                           class="btn btn-outline">
-                    {{ checkingAvailability ? 'Checking...' : 'Check Availability' }}
+                    {{ checkingAvailability ? t.equipment.checking : t.equipment.checkAvailability }}
                   </button>
                   <button (click)="bookEquipment()"
                           [disabled]="!startDate || !endDate || booking || !equipment.is_available"
                           class="btn btn-primary">
-                    {{ booking ? 'Booking...' : (authService.isAuthenticated() ? 'Book Now' : 'Sign In to Book') }}
+                    {{ booking ? t.equipment.checking : (authService.isAuthenticated() ? t.equipment.bookNow : t.equipment.signInToBook) }}
                   </button>
                 </div>
 
                 @if (!authService.isAuthenticated()) {
                   <p class="signin-hint">
-                    <a routerLink="/login">Sign in</a> to make a booking
+                    <a routerLink="/login">{{ t.equipment.signIn }}</a> {{ t.equipment.signInHint }}
                   </p>
                 }
               </div>
@@ -159,6 +160,9 @@ export class EquipmentDetailComponent implements OnInit {
   private readonly equipmentService = inject(EquipmentService);
   private readonly bookingService = inject(BookingService);
   public readonly authService = inject(AuthService);
+  private readonly i18n = inject(I18nService);
+
+  get t() { return this.i18n.t(); }
 
   equipment: Equipment | null = null;
   loading = false;
@@ -205,11 +209,11 @@ export class EquipmentDetailComponent implements OnInit {
     }).subscribe({
       next: (res) => {
         this.isAvailable = res.available;
-        this.availabilityMessage = res.available ? 'Available for selected dates' : 'Not available for selected dates';
+        this.availabilityMessage = res.available ? this.i18n.t().equipment.availableForDates : this.i18n.t().equipment.notAvailableForDates;
         this.checkingAvailability = false;
       },
       error: (err) => {
-        this.availabilityMessage = err.error?.end_date?.[0] || err.error?.start_date?.[0] || 'Check failed';
+        this.availabilityMessage = err.error?.end_date?.[0] || err.error?.start_date?.[0] || this.i18n.t().equipment.checkFailed;
         this.isAvailable = false;
         this.checkingAvailability = false;
       },
@@ -228,12 +232,12 @@ export class EquipmentDetailComponent implements OnInit {
     }).subscribe({
       next: () => {
         this.bookingSuccess = true;
-        this.bookingMessage = 'Booking confirmed — view in My Bookings';
+        this.bookingMessage = this.i18n.t().equipment.bookingConfirmed;
         this.booking = false;
       },
       error: (err) => {
         this.bookingSuccess = false;
-        this.bookingMessage = err.error?.non_field_errors?.[0] || err.error?.detail || 'Booking failed — please try again';
+        this.bookingMessage = err.error?.non_field_errors?.[0] || err.error?.detail || this.i18n.t().equipment.bookingFailed;
         this.booking = false;
       },
     });

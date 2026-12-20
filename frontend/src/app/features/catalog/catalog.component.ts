@@ -4,15 +4,9 @@ import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { EquipmentService } from '../../core/services/equipment.service';
 import { Equipment, EquipmentFilters, Category } from '../../core/interfaces/equipment.interface';
+import { I18nService } from '../../core/i18n/i18n.service';
 
-const CATEGORY_LABELS: Record<string, string> = {
-  cameras: 'Cameras',
-  lenses: 'Lenses',
-  lighting: 'Lighting',
-  audio: 'Audio',
-  stabilizers: 'Stabilizers',
-  drones: 'Drones',
-};
+const CATEGORY_SLUGS = ['cameras', 'lenses', 'lighting', 'audio', 'stabilizers', 'drones'];
 
 @Component({
   selector: 'app-catalog',
@@ -25,38 +19,38 @@ const CATEGORY_LABELS: Record<string, string> = {
         <div class="page-header">
           <div class="page-header-row">
             <div>
-              <p class="label">Gear Rental</p>
-              <h1 class="page-title">All Equipment</h1>
+              <p class="label">{{ t.common.brand }}</p>
+              <h1 class="page-title">{{ t.equipment.allEquipment }}</h1>
             </div>
-            <span class="item-count">{{ equipment.length }} items</span>
+            <span class="item-count">{{ equipment.length }} {{ t.common.items }}</span>
           </div>
 
           <div class="cat-tabs">
-            <button (click)="setCategory(null)" [class.active]="!activeCategory" class="cat-tab">All</button>
+            <button (click)="setCategory(null)" [class.active]="!activeCategory" class="cat-tab">{{ t.common.all }}</button>
             @for (cat of categories; track cat) {
               <button (click)="setCategory(cat)" [class.active]="activeCategory === cat" class="cat-tab">
-                {{ LABELS[cat] || cat }}
+                {{ i18n.category(cat) }}
               </button>
             }
           </div>
         </div>
 
         <div class="filters-bar">
-          <span class="filters-label">Filter:</span>
+          <span class="filters-label">{{ t.common.filter }}</span>
           <div class="price-range">
-            <span>Price/day</span>
-            <input type="number" [(ngModel)]="filters.min_price" placeholder="Min" class="form-input-sm" />
+            <span>{{ t.common.pricePerDay }}</span>
+            <input type="number" [(ngModel)]="filters.min_price" [placeholder]="t.common.min" class="form-input-sm" />
             <span class="price-sep">—</span>
-            <input type="number" [(ngModel)]="filters.max_price" placeholder="Max" class="form-input-sm" />
+            <input type="number" [(ngModel)]="filters.max_price" [placeholder]="t.common.max" class="form-input-sm" />
             <span class="currency">₸</span>
           </div>
           <label class="avail-check">
             <input type="checkbox" [(ngModel)]="availableOnly" />
-            <span>Available only</span>
+            <span>{{ t.common.availableOnly }}</span>
           </label>
-          <button (click)="applyFilters()" class="filter-apply">Apply</button>
+          <button (click)="applyFilters()" class="filter-apply">{{ t.common.apply }}</button>
           @if (hasActiveFilters()) {
-            <button (click)="clearFilters()" class="filter-clear">Clear</button>
+            <button (click)="clearFilters()" class="filter-clear">{{ t.common.clear }}</button>
           }
         </div>
 
@@ -83,7 +77,7 @@ const CATEGORY_LABELS: Record<string, string> = {
           @if (!loading && !error) {
             @if (equipment.length === 0) {
               <div class="empty-state">
-                <p class="empty-label">No items found</p>
+                <p class="empty-label">{{ t.equipment.noItems }}</p>
               </div>
             } @else {
               <div class="equipment-grid">
@@ -105,9 +99,9 @@ const CATEGORY_LABELS: Record<string, string> = {
                       <p class="card-category">{{ item.category_detail?.name }}</p>
                       <p class="card-name">{{ item.name }}</p>
                       <div class="card-footer">
-                        <p class="card-price">₸{{ item.daily_rate | number:'1.0-0' }}<span> / day</span></p>
+                        <p class="card-price">₸{{ item.daily_rate | number:'1.0-0' }}<span> {{ t.equipment.perDay }}</span></p>
                         @if (!item.is_available) {
-                          <span class="card-unavailable">Unavailable</span>
+                          <span class="card-unavailable">{{ t.equipment.unavailable }}</span>
                         }
                       </div>
                     </div>
@@ -124,6 +118,7 @@ const CATEGORY_LABELS: Record<string, string> = {
 export class CatalogComponent implements OnInit {
   private readonly equipmentService = inject(EquipmentService);
   private readonly router = inject(Router);
+  readonly i18n = inject(I18nService);
 
   equipment: Equipment[] = [];
   loading = false;
@@ -131,8 +126,9 @@ export class CatalogComponent implements OnInit {
   filters: EquipmentFilters = {};
   availableOnly = false;
   activeCategory: string | null = null;
-  categories = Object.keys(CATEGORY_LABELS);
-  readonly LABELS = CATEGORY_LABELS;
+  categories = CATEGORY_SLUGS;
+
+  get t() { return this.i18n.t(); }
 
   ngOnInit(): void { this.loadEquipment(); }
 
@@ -145,7 +141,7 @@ export class CatalogComponent implements OnInit {
 
     this.equipmentService.getAll(f).subscribe({
       next: (data) => { this.equipment = data; this.loading = false; },
-      error: () => { this.error = 'Failed to load equipment.'; this.loading = false; },
+      error: () => { this.error = this.i18n.t().equipment.loadError; this.loading = false; },
     });
   }
 
