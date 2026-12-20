@@ -6,6 +6,12 @@ import { I18nService } from './core/i18n/i18n.service';
 import { TranslatePipe } from './core/i18n/translate.pipe';
 import { Lang, SUPPORTED_LANGS } from './core/i18n/translations';
 
+const LANG_LABELS: Record<Lang, string> = {
+  en: 'EN',
+  ru: 'RU',
+  kk: 'KZ',
+};
+
 @Component({
   selector: 'app-root',
   standalone: true,
@@ -31,7 +37,7 @@ import { Lang, SUPPORTED_LANGS } from './core/i18n/translations';
                   [class.active]="i18n.lang() === lang"
                   [attr.aria-pressed]="i18n.lang() === lang"
                   (click)="setLang(lang)">
-                  {{ lang.toUpperCase() }}
+                  {{ langLabels[lang] }}
                 </button>
               }
             </div>
@@ -52,6 +58,7 @@ export class AppComponent {
   constructor(public authService: AuthService, public i18n: I18nService) {}
 
   readonly supportedLangs = SUPPORTED_LANGS;
+  readonly langLabels = LANG_LABELS;
 
   get t() { return this.i18n.t(); }
 
