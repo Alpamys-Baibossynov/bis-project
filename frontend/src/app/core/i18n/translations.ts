@@ -77,6 +77,15 @@ export interface TranslationSchema {
     statusConfirmed: string;
     statusCancelled: string;
   };
+  search: {
+    placeholder: string;
+    resultsFor: string;
+    noResults: string;
+    equipmentGroup: string;
+    categoriesGroup: string;
+    bookingsGroup: string;
+    loadError: string;
+  };
 }
 
 export const TRANSLATIONS: Record<Lang, TranslationSchema> = {
@@ -153,6 +162,15 @@ export const TRANSLATIONS: Record<Lang, TranslationSchema> = {
       statusConfirmed: 'CONFIRMED',
       statusCancelled: 'CANCELLED',
     },
+    search: {
+      placeholder: 'Search equipment...',
+      resultsFor: 'Results for ',
+      noResults: 'Nothing found',
+      equipmentGroup: 'Equipment',
+      categoriesGroup: 'Categories',
+      bookingsGroup: 'Bookings',
+      loadError: 'Search failed. Please try again.',
+    },
   },
   ru: {
     nav: {
@@ -227,6 +245,15 @@ export const TRANSLATIONS: Record<Lang, TranslationSchema> = {
       statusConfirmed: 'ПОДТВЕРЖДЕНО',
       statusCancelled: 'ОТМЕНЕНО',
     },
+    search: {
+      placeholder: 'Поиск оборудования...',
+      resultsFor: 'Результаты: ',
+      noResults: 'Ничего не найдено',
+      equipmentGroup: 'Оборудование',
+      categoriesGroup: 'Категории',
+      bookingsGroup: 'Бронирования',
+      loadError: 'Ошибка поиска. Попробуйте ещё раз.',
+    },
   },
   kk: {
     nav: {
@@ -300,6 +327,15 @@ export const TRANSLATIONS: Record<Lang, TranslationSchema> = {
       statusPending: 'КҮТУДЕ',
       statusConfirmed: 'РАСТАЛДЫ',
       statusCancelled: 'БОЛДЫРМАЛДЫ',
+    },
+    search: {
+      placeholder: 'Жабдықты іздеу...',
+      resultsFor: 'Нәтижелер: ',
+      noResults: 'Ештеңе табылмады',
+      equipmentGroup: 'Жабдық',
+      categoriesGroup: 'Санаттар',
+      bookingsGroup: 'Броньулар',
+      loadError: 'Іздеу қатесі. Қайта көріңіз.',
     },
   },
 };
