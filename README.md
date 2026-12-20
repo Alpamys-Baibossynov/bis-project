@@ -250,3 +250,9 @@ Nginx :80
 ```
 
 Все четыре сервиса (`db`, `backend`, `frontend`, `nginx`) работают в одной Docker-сети. Nginx является единственной точкой входа и раздаёт трафик между backend и frontend по префиксу URL.
+
+--
+
+## Source
+
+Baseline source: https://github.com/sailybaev/GearRental
