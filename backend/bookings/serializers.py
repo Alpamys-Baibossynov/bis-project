@@ -4,14 +4,21 @@ from .models import Booking
 from equipment.models import Equipment
 
 
+class BookingUserSerializer(serializers.Serializer):
+    id = serializers.IntegerField(read_only=True)
+    username = serializers.CharField(read_only=True)
+    full_name = serializers.CharField(source='get_full_name', read_only=True)
+
+
 class BookingSerializer(serializers.ModelSerializer):
     equipment_name = serializers.CharField(source='equipment.name', read_only=True)
     equipment_image = serializers.ImageField(source='equipment.image', read_only=True)
+    user = BookingUserSerializer(read_only=True)
 
     class Meta:
         model = Booking
         fields = [
-            'id', 'equipment', 'equipment_name', 'equipment_image',
+            'id', 'equipment', 'equipment_name', 'equipment_image', 'user',
             'start_date', 'end_date', 'total_price', 'status', 'created_at',
         ]
         read_only_fields = ['total_price', 'status', 'created_at']

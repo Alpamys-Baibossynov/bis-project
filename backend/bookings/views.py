@@ -1,7 +1,7 @@
 from datetime import date
 from rest_framework import generics, status
 from rest_framework.decorators import api_view, permission_classes
-from rest_framework.permissions import IsAuthenticated
+from rest_framework.permissions import IsAdminUser, IsAuthenticated
 from rest_framework.response import Response
 from .models import Booking
 from .serializers import BookingSerializer, AvailabilitySerializer
@@ -51,7 +51,30 @@ class BookingListCreateView(generics.ListCreateAPIView):
     permission_classes = [IsAuthenticated]
 
     def get_queryset(self):
-        return Booking.objects.filter(user=self.request.user).select_related('equipment')
+        if self.request.user.is_staff:
+            bookings = Booking.objects.all()
+        else:
+            bookings = Booking.objects.filter(user=self.request.user)
+        return bookings.select_related('equipment', 'user')
 
     def perform_create(self, serializer):
         serializer.save(user=self.request.user)
+
+
+@api_view(['POST'])
+@permission_classes([IsAdminUser])
+def confirm_booking(request, pk):
+    try:
+        booking = Booking.objects.select_related('equipment', 'user').get(pk=pk)
+    except Booking.DoesNotExist:
+        return Response({'detail': 'Booking not found.'}, status=status.HTTP_404_NOT_FOUND)
+
+    if booking.status != Booking.STATUS_PENDING:
+        return Response(
+            {'detail': 'Only pending bookings can be confirmed.'},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+
+    booking.status = Booking.STATUS_CONFIRMED
+    booking.save(update_fields=['status'])
+    return Response(BookingSerializer(booking).data)

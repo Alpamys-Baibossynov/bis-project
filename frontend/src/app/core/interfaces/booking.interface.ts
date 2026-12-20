@@ -10,6 +10,7 @@ export interface Booking {
   total_price: string;
   status: BookingStatus;
   created_at: string;
+  user: { id: number; username: string; full_name: string };
 }
 
 export interface CreateBookingPayload {

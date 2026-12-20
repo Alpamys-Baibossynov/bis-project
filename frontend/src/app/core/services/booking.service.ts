@@ -26,6 +26,10 @@ export class BookingService {
     return this.http.patch<Booking>(`${this.baseUrl}/${id}/cancel/`, {});
   }
 
+  confirm(id: number): Observable<Booking> {
+    return this.http.post<Booking>(`${this.baseUrl}/${id}/confirm/`, {});
+  }
+
   checkAvailability(payload: AvailabilityPayload): Observable<AvailabilityResponse> {
     return this.http.post<AvailabilityResponse>(`${this.baseUrl}/check-availability/`, payload);
   }

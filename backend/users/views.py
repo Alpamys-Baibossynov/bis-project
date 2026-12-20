@@ -24,3 +24,16 @@ class LogoutView(APIView):
 
     def post(self, request):
         return Response({'detail': 'Logged out successfully.'}, status=status.HTTP_200_OK)
+
+
+class CurrentUserView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        user = request.user
+        return Response({
+            'id': user.id,
+            'username': user.username,
+            'email': user.email,
+            'is_staff': user.is_staff,
+        })

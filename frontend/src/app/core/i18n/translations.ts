@@ -76,6 +76,10 @@ export interface TranslationSchema {
     statusPending: string;
     statusConfirmed: string;
     statusCancelled: string;
+    requestedBy: string;
+    confirm: string;
+    confirming: string;
+    confirmError: string;
   };
   search: {
     placeholder: string;
@@ -161,6 +165,10 @@ export const TRANSLATIONS: Record<Lang, TranslationSchema> = {
       statusPending: 'PENDING',
       statusConfirmed: 'CONFIRMED',
       statusCancelled: 'CANCELLED',
+      requestedBy: 'Requested by',
+      confirm: 'Confirm',
+      confirming: 'Confirming…',
+      confirmError: 'Failed to confirm booking.',
     },
     search: {
       placeholder: 'Search equipment...',
@@ -244,6 +252,10 @@ export const TRANSLATIONS: Record<Lang, TranslationSchema> = {
       statusPending: 'ОЖИДАЕТ',
       statusConfirmed: 'ПОДТВЕРЖДЕНО',
       statusCancelled: 'ОТМЕНЕНО',
+      requestedBy: 'Кто оформил',
+      confirm: 'Подтвердить',
+      confirming: 'Подтверждение…',
+      confirmError: 'Не удалось подтвердить бронирование.',
     },
     search: {
       placeholder: 'Поиск оборудования...',
@@ -327,6 +339,10 @@ export const TRANSLATIONS: Record<Lang, TranslationSchema> = {
       statusPending: 'КҮТУДЕ',
       statusConfirmed: 'РАСТАЛДЫ',
       statusCancelled: 'БОЛДЫРМАЛДЫ',
+      requestedBy: 'Өтінім иесі',
+      confirm: 'Растау',
+      confirming: 'Расталуда…',
+      confirmError: 'Броньды растау мүмкін болмады.',
     },
     search: {
       placeholder: 'Жабдықты іздеу...',

@@ -5,6 +5,7 @@ import { BookingService } from '../../core/services/booking.service';
 import { Booking } from '../../core/interfaces/booking.interface';
 import { I18nService } from '../../core/i18n/i18n.service';
 import { BookingStatus } from '../../core/interfaces/booking.interface';
+import { AuthService } from '../../core/services/auth.service';
 
 @Component({
   selector: 'app-bookings',
@@ -47,6 +48,7 @@ import { BookingStatus } from '../../core/interfaces/booking.interface';
                     <th class="th th-hide-md">{{ t.booking.period }}</th>
                     <th class="th th-hide-sm">{{ t.booking.total }}</th>
                     <th class="th">{{ t.booking.status }}</th>
+                    @if (isStaff) { <th class="th">{{ t.booking.requestedBy }}</th> }
                     <th class="th th-right"></th>
                   </tr>
                 </thead>
@@ -77,8 +79,19 @@ import { BookingStatus } from '../../core/interfaces/booking.interface';
                       <td class="td">
                         <span [class]="statusClass(booking.status)">{{ statusLabel(booking.status) }}</span>
                       </td>
+                      @if (isStaff) {
+                        <td class="td">
+                          <span>{{ booking.user.full_name || booking.user.username }}</span>
+                        </td>
+                      }
                       <td class="td td-right">
-                        @if (booking.status !== 'cancelled') {
+                        @if (isStaff && booking.status === 'pending') {
+                          <button (click)="confirmBooking(booking)"
+                                  [disabled]="confirmingId === booking.id"
+                                  class="cancel-btn">
+                            {{ confirmingId === booking.id ? t.booking.confirming : t.booking.confirm }}
+                          </button>
+                        } @else if (!isStaff && booking.status !== 'cancelled') {
                           <button (click)="cancelBooking(booking)"
                                   [disabled]="cancellingId === booking.id"
                                   class="cancel-btn">
@@ -94,6 +107,9 @@ import { BookingStatus } from '../../core/interfaces/booking.interface';
               @if (cancelError) {
                 <p class="cancel-error">{{ cancelError }}</p>
               }
+              @if (confirmError) {
+                <p class="cancel-error">{{ confirmError }}</p>
+              }
             }
           }
         </div>
@@ -103,6 +119,7 @@ import { BookingStatus } from '../../core/interfaces/booking.interface';
 })
 export class BookingsComponent implements OnInit {
   private readonly bookingService = inject(BookingService);
+  private readonly authService = inject(AuthService);
   readonly i18n = inject(I18nService);
 
   get t() { return this.i18n.t(); }
@@ -121,8 +138,16 @@ export class BookingsComponent implements OnInit {
   error = '';
   cancellingId: number | null = null;
   cancelError = '';
+  isStaff = false;
+  confirmingId: number | null = null;
+  confirmError = '';
 
-  ngOnInit(): void { this.loadBookings(); }
+  ngOnInit(): void {
+    this.authService.getCurrentUser().subscribe({
+      next: (user) => { this.isStaff = user.is_staff; this.loadBookings(); },
+      error: () => { this.error = this.i18n.t().booking.loadError; },
+    });
+  }
 
   loadBookings(): void {
     this.loading = true;
@@ -144,6 +169,22 @@ export class BookingsComponent implements OnInit {
       error: (err) => {
         this.cancelError = err.error?.detail || this.i18n.t().booking.cancelError;
         this.cancellingId = null;
+      },
+    });
+  }
+
+  confirmBooking(booking: Booking): void {
+    this.confirmingId = booking.id;
+    this.confirmError = '';
+    this.bookingService.confirm(booking.id).subscribe({
+      next: (updated) => {
+        const idx = this.bookings.findIndex(b => b.id === updated.id);
+        if (idx !== -1) this.bookings[idx] = updated;
+        this.confirmingId = null;
+      },
+      error: () => {
+        this.confirmError = this.i18n.t().booking.confirmError;
+        this.confirmingId = null;
       },
     });
   }

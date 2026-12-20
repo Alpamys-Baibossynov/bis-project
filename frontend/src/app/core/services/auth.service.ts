@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { Observable, tap } from 'rxjs';
-import { LoginCredentials, RegisterPayload, TokenResponse } from '../interfaces/user.interface';
+import { LoginCredentials, RegisterPayload, TokenResponse, User } from '../interfaces/user.interface';
 import { environment } from '../../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
@@ -22,6 +22,10 @@ export class AuthService {
         localStorage.setItem('refresh_token', tokens.refresh);
       }),
     );
+  }
+
+  getCurrentUser(): Observable<User> {
+    return this.http.get<User>(`${this.baseUrl}/me/`);
   }
 
   logout(): void {
