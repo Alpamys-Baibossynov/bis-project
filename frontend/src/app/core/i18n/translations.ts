@@ -164,7 +164,7 @@ export const TRANSLATIONS: Record<Lang, TranslationSchema> = {
     },
     common: {
       brand: 'Gear Rental',
-      items: 'товаров',
+      items: 'товар',
       filter: 'Фильтр:',
       pricePerDay: 'Цена/день',
       min: 'От',
@@ -231,7 +231,7 @@ export const TRANSLATIONS: Record<Lang, TranslationSchema> = {
   kk: {
     nav: {
       shop: 'Каталог',
-      bookings: 'Менің броньуларым',
+      bookings: 'Менің броньдарым',
       login: 'Кіру',
       register: 'Тіркелу',
       logout: 'Шығу',
